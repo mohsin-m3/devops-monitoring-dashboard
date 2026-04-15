@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DevOps Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #0f172a;
+            color: white;
+            text-align: center;
+        }
+
+        h1 {
+            margin-top: 20px;
+        }
+
+        .card {
+            background: #1e293b;
+            padding: 20px;
+            margin: 15px;
+            border-radius: 12px;
+            display: inline-block;
+            width: 200px;
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: scale(1.05);
+        }
+
+        .chart-container {
+            width: 60%;
+            margin: 40px auto;
+        }
+
+        .info {
+            margin-top: 30px;
+            font-size: 14px;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>🚀 DevOps Dashboard</h1>
+
+<div id="cards">
+    <div class="card"><h3>Uptime</h3><p id="uptime">--</p></div>
+    <div class="card"><h3>CPU</h3><p id="cpu">--</p></div>
+    <div class="card"><h3>Memory</h3><p id="memory">--</p></div>
+    <div class="card"><h3>Requests</h3><p id="requests">--</p></div>
+</div>
+
+<div class="chart-container">
+    <canvas id="cpuChart"></canvas>
+</div>
+
+<div class="info">
+    <p id="system"></p>
+    <p id="hostname"></p>
+</div>
+
+<script>
+const ctx = document.getElementById('cpuChart').getContext('2d');
+
+let cpuData = [];
+let labels = [];
+
+const chart = new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: labels,
+        datasets: [{
+            label: 'CPU Usage (%)',
+            data: cpuData,
+            borderColor: 'lime',
+            borderWidth: 2,
+            fill: false
+        }]
+    },
+    options: {
+        scales: {
+            y: { min: 0, max: 100 }
+        }
+    }
+});
+
+function updateDashboard() {
+    fetch('/api/stats')
+    .then(res => res.json())
+    .then(data => {
+
+        document.getElementById("uptime").innerText = data.uptime + " sec";
+        document.getElementById("cpu").innerText = data.cpu + "%";
+        document.getElementById("memory").innerText = data.memory + "%";
+        document.getElementById("requests").innerText = data.requests;
+
+        document.getElementById("system").innerText = "System: " + data.system + " | " + data.platform;
+        document.getElementById("hostname").innerText = "Host: " + data.hostname;
+
+        cpuData.push(data.cpu);
+        labels.push('');
+
+        if (cpuData.length > 15) {
+            cpuData.shift();
+            labels.shift();
+        }
+
+        chart.update();
+    });
+}
+
+setInterval(updateDashboard, 2000);
+</script>
+
+</body>
+</html>
